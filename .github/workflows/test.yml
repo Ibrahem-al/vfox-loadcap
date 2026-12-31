@@ -1,0 +1,46 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"      # weekly: does the newest loadcap still install?
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VFOX_VERSION: "1.1.1"
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, asset: linux_x86_64, with: python }
+          - { os: ubuntu-latest, asset: linux_x86_64, with: uv }
+          - { os: ubuntu-24.04-arm, asset: linux_aarch64, with: python }
+          - { os: macos-latest, asset: macos_aarch64, with: python }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - if: matrix.with == 'uv'
+        uses: astral-sh/setup-uv@v7
+      - name: Get vfox
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/vfox"
+          gh release download "v$VFOX_VERSION" -R version-fox/vfox -p "vfox_${VFOX_VERSION}_${{ matrix.asset }}.tar.gz" -O - |
+            tar -xz -C "$RUNNER_TEMP/vfox" --strip-components 1
+          echo "$RUNNER_TEMP/vfox" >> "$GITHUB_PATH"
+      - run: vfox plugin test .
+      - name: Install loadcap and run one job
+        run: bash tests/install.sh "$RUNNER_TEMP/plugin.zip"
