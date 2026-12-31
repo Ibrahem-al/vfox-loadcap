@@ -14,6 +14,7 @@ It needs [uv](https://docs.astral.sh/uv/), or Python 3.9 or newer with `venv`. m
 
 - The wheel comes from loadcap's GitHub release and is checked against the SHA-256 that GitHub gives for it. FastAPI, Uvicorn
   and psutil come from PyPI, into an environment that only loadcap uses. Your own `python3` stays first.
+- The list of versions comes from GitHub's API. If it answers "too many requests", set `GITHUB_TOKEN`.
 - After you change the version, run `loadcap init` again, so that the background service and the hooks use the new one.
 - Before `vfox uninstall`, run `loadcap uninstall`. It removes the service and the hooks.
 

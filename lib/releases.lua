@@ -6,9 +6,15 @@ local M = {}
 --- The stable releases of loadcap that carry a wheel, newest first.
 function M.list()
     local api = RUNTIME.githubApiBaseUrl or "https://api.github.com"
-    local resp, err = http.get({ url = api .. "/repos/Ibrahem-al/loadcap/releases?per_page=100" })
+    -- Without a token GitHub allows 60 requests an hour for one address, which is soon used up on a shared computer.
+    local token = os.getenv("GITHUB_TOKEN")
+    local headers = token ~= nil and token ~= "" and { Authorization = "Bearer " .. token } or {}
+    local resp, err = http.get({ url = api .. "/repos/Ibrahem-al/loadcap/releases?per_page=100", headers = headers })
     if err ~= nil then
         error("cannot read loadcap's releases: " .. err, 0)
+    end
+    if resp.status_code == 403 or resp.status_code == 429 then
+        error("GitHub answered " .. resp.status_code .. ": too many requests from this address. Try again in an hour, or set GITHUB_TOKEN", 0)
     end
     if resp.status_code ~= 200 then
         error("cannot read loadcap's releases: GitHub answered " .. resp.status_code, 0)

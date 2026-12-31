@@ -43,4 +43,6 @@ jobs:
           echo "$RUNNER_TEMP/vfox" >> "$GITHUB_PATH"
       - run: vfox plugin test .
       - name: Install loadcap and run one job
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bash tests/install.sh "$RUNNER_TEMP/plugin.zip"
