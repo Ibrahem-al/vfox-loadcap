@@ -16,6 +16,7 @@ It needs [uv](https://docs.astral.sh/uv/), or Python 3.9 or newer with `venv`. m
   and psutil come from PyPI, into an environment that only loadcap uses. Your own `python3` stays first.
 - The list of versions comes from GitHub's API. If it answers "too many requests", set `GITHUB_TOKEN`.
 - After you change the version, run `loadcap init` again, so that the background service and the hooks use the new one.
-- Before `vfox uninstall`, run `loadcap uninstall`. It removes the service and the hooks.
+- Before `vfox uninstall`, run `loadcap agents uninstall --all` if you set up agents: it removes the rules and hooks. Then `loadcap uninstall`, which
+  removes the service.
 
 I maintain loadcap. This plugin was written with Claude Opus 5.6 in Claude Code.
