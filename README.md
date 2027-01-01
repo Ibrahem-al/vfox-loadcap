@@ -20,3 +20,5 @@ It needs [uv](https://docs.astral.sh/uv/), or Python 3.9 or newer with `venv`. m
   removes the service.
 
 I maintain loadcap. This plugin was written with Claude Opus 5.6 in Claude Code.
+
+Licence: [Apache-2.0](LICENSE).
